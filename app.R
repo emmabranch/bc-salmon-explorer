@@ -448,9 +448,9 @@ server <- function(input, output, session) {
       geom_col(position = "fill", colour = eb_col$ink, linewidth = 0.2) +
       scale_y_continuous(labels = scales::percent) +
       # One salmon colour, dark = higher quality, so the order reads at a glance
-      scale_fill_manual(values = c("High" = "#4A1424", "Medium-High" = "#8E2C45",
-                                   "Medium" = "#C2415E", "Medium-Low" = "#E58CA0",
-                                   "Low" = "#F6CBD5", "Unknown" = "#C9C1B3"),
+      scale_fill_manual(values = c("High" = "#4A0012", "Medium-High" = "#8A0020",
+                                   "Medium" = "#C1002D", "Medium-Low" = "#FF89A5",
+                                   "Low" = "#FDD3DA", "Unknown" = "#C9C1B3"),
                         name = "Survey quality") +
       labs(title = "Survey quality of estimates, by decade",
            x = NULL, y = "Share of estimates") +

@@ -17,10 +17,10 @@ pal_paper  <- "#F3EEE3"
 pal_cobalt <- "#2340FF"
 pal_muted  <- "#5A544A"
 
-# Project colours: salmon
-salmon_accent       <- "#c2415e"   # heading bars, stat box strips, active tab
-salmon_accent_2     <- "#f08aa0"   # a second shade
-salmon_accent_light <- "#ffb0c0"   # hero accent words and the main hero button
+# Project colours: salmon red, Colour block style
+salmon_accent       <- "#C1002D"   # heading bars, stat box strips, active tab, the hero
+salmon_accent_2     <- "#FDA4A4"   # pop: hero accent words, main hero button, badge shadow
+salmon_accent_light <- "#FF89A5"   # light tone
 
 # ---- bslib theme --------------------------------------------------------------
 # Fonts come from Bunny Fonts: the same open fonts as Google Fonts, without tracking
@@ -55,9 +55,10 @@ app_theme <- bslib::bs_theme(
 
 app_css <- "
 :root {
-  --eb-accent: #c2415e;
-  --eb-accent-2: #f08aa0;
-  --eb-accent-light: #ffb0c0;
+  --eb-accent: #C1002D;
+  --eb-accent-2: #FDA4A4;
+  --eb-accent-light: #FF89A5;
+  --eb-pop: #FDA4A4;
   --eb-line: 3px solid #111111;
 }
 h1, h2, h3, h4, h5 { letter-spacing: -0.03em; }
@@ -148,8 +149,8 @@ a:focus-visible, button:focus-visible, .btn:focus-visible { outline: 3px solid #
 .hero-full {
   position: relative;
   overflow: hidden;
-  background-color: #111111;
-  color: #ffffff;
+  background-color: #C1002D;
+  color: #F3EEE3;
   border: var(--eb-line);
   box-shadow: 8px 8px 0 #111111;
   margin: 0.25rem 0.5rem 0 0;
@@ -160,8 +161,9 @@ a:focus-visible, button:focus-visible, .btn:focus-visible { outline: 3px solid #
   inset: 0;
   z-index: 1;
   background:
-    radial-gradient(circle at 82% 20%, rgba(240, 138, 160, 0.22) 0%, rgba(0, 0, 0, 0) 42%),
-    linear-gradient(100deg, rgba(17, 17, 17, 0.96) 0%, rgba(17, 17, 17, 0.84) 45%, rgba(17, 17, 17, 0.35) 100%);
+    /* Colour block: solid salmon red behind the text, then a short fade so the
+       data stripes on the right keep their true colours */
+    linear-gradient(100deg, rgba(193, 0, 45, 1) 0%, rgba(193, 0, 45, 1) 60%, rgba(193, 0, 45, 0.6) 72%, rgba(193, 0, 45, 0) 85%);
 }
 .hero-full .hero-bg { position: absolute; inset: 0; z-index: 0; }
 .hero-full .hero-bg svg { display: block; width: 100%; height: 100%; }
@@ -188,7 +190,7 @@ a:focus-visible, button:focus-visible, .btn:focus-visible { outline: 3px solid #
   padding: 0.2rem 0.6rem;
 }
 .hero-full h1 {
-  color: #ffffff;
+  color: #F3EEE3;
   font-size: clamp(2rem, 3.8vw, 3.3rem);
   font-weight: 800;
   line-height: 1.02;
@@ -196,7 +198,7 @@ a:focus-visible, button:focus-visible, .btn:focus-visible { outline: 3px solid #
   margin: 0.8rem 0 1.1rem;
   text-wrap: balance;
 }
-.hero-full h1 .accent { display: block; color: var(--eb-accent-light); }
+.hero-full h1 .accent { display: block; color: var(--eb-pop); }
 .hero-full p { font-size: 1.05rem; line-height: 1.55; max-width: 44rem; opacity: 0.95; }
 .hero-full .btn {
   margin: 0.8rem 0.8rem 0 0; border-radius: 0; font-weight: 800; padding: 0.5rem 1.2rem;
@@ -204,7 +206,7 @@ a:focus-visible, button:focus-visible, .btn:focus-visible { outline: 3px solid #
   transition: transform 0.12s ease, box-shadow 0.12s ease;
 }
 .hero-full .btn:hover, .hero-full .btn:focus { transform: translate(2px, 2px); box-shadow: 2px 2px 0 #F3EEE3; }
-.btn-accent, .btn-accent:hover, .btn-accent:focus { background: var(--eb-accent-light); color: #111111; }
+.btn-accent, .btn-accent:hover, .btn-accent:focus { background: var(--eb-pop); color: #111111; }
 .btn-ghost, .btn-ghost:focus { background: #ffffff; color: #111111; }
 .btn-ghost:hover { background: #FFD23F; color: #111111; }
 .hero-full .hero-note { font-family: 'Space Mono', monospace; font-size: 0.74rem; line-height: 1.5; opacity: 0.8; margin: 1.6rem 0 0 !important; max-width: 52rem; }
@@ -215,7 +217,7 @@ a:focus-visible, button:focus-visible, .btn:focus-visible { outline: 3px solid #
   position: absolute; top: 1.4rem; right: 1.4rem; z-index: 3;
   width: clamp(80px, 8vw, 112px); height: auto; aspect-ratio: 1; object-fit: contain;
   background: #F3EEE3; border: var(--eb-line); border-radius: 50%; padding: 14px;
-  box-shadow: 5px 5px 0 var(--eb-accent-light); transform: rotate(-6deg);
+  box-shadow: 5px 5px 0 var(--eb-pop); transform: rotate(-6deg);
 }
 
 /* ---------- Stat boxes, lifted over the bottom of the hero ---------- */
@@ -302,7 +304,7 @@ a:focus-visible, button:focus-visible, .btn:focus-visible { outline: 3px solid #
   .app-title .app-logo { height: 28px; }
   .hero-full { margin-right: 0.3rem; box-shadow: 5px 5px 0 #111111; }
   .hero-full::before {
-    background: linear-gradient(180deg, rgba(17, 17, 17, 0.92) 0%, rgba(17, 17, 17, 0.82) 100%);
+    background: linear-gradient(180deg, rgba(193, 0, 45, 0.96) 0%, rgba(193, 0, 45, 0.88) 100%);
   }
   .hero-full .hero-inner { padding: 5.5rem 1.2rem 5rem; }
   .hero-motif { width: 64px; padding: 9px; top: 1rem; right: 1rem; box-shadow: 3px 3px 0 var(--eb-accent-light); }
@@ -413,8 +415,8 @@ hero_banner <- function(streams, counts, cu_trends, trend_settings) {
   peak   <- per_year[which.max(per_year$n_streams), ]
   latest <- per_year[which.max(per_year$year), ]
 
-  # Near black for few streams, through salmon, to light pink for the most
-  stripe_col <- scales::col_numeric(c("#241a1d", "#7a3a5a", "#c2415e", "#f08aa0"),
+  # Near black for few streams, through deep red, to light pink for the most
+  stripe_col <- scales::col_numeric(c("#2a0610", "#8A0020", "#FF89A5", "#FDA4A4"),
                                     domain = range(per_year$n_streams))
   rects <- paste0(
     sprintf('<rect x="%d" y="0" width="1" height="1" fill="%s"/>',
