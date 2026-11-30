@@ -235,6 +235,7 @@ a:focus-visible, button:focus-visible, .btn:focus-visible { outline: 3px solid #
   padding: 1rem 1.1rem;
   box-shadow: 6px 6px 0 #111111;
 }
+.stat-box:nth-child(1) { border-top-color: #111111; }   /* ink, so it shows against the red hero */
 .stat-box:nth-child(2) { border-top-color: #FF5A36; }   /* the declining count */
 .stat-box:nth-child(3) { border-top-color: var(--eb-accent-2); }
 .stat-box .num {
