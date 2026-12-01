@@ -36,7 +36,8 @@ The raw file (about 300 MB) is not stored in this repository. See [`data-raw/REA
 - **Trend model:** for each CU, 1995 to 2024, using streams with at least 5 years of estimates:
   - 3 or more streams: `lme4::lmer(log(spawners + 1) ~ year + (1 + year | stream))`, with year centred on 2010, falling back to a random-intercept model if singular
   - 1 or 2 streams: linear regression with a separate intercept per stream
-  - The year slope is reported as an average percent change per year with a 95% confidence interval, and CUs are labelled Declining, Increasing, or No clear trend.
+  - The year slope is reported as an average percent change per year with a 95% confidence interval.
+  - CUs are labelled Declining, Increasing, or No clear trend using p-values adjusted for multiple comparisons (Benjamini-Hochberg false discovery rate, 5%). The Trends tab can also show the unadjusted labels.
   - Trends based on fewer than 10 years of estimates are flagged as **Low data** (hollow points and dashed lines in the plots, and labelled in the trend table).
 
 ## Sensitivity check: autocorrelation
@@ -47,6 +48,16 @@ The main models assume independent errors, but salmon returns in neighbouring ye
 - **It widens intervals, not trends:** compared with the same model without AR(1) errors, accounting for autocorrelation widened confidence intervals by a median of 58% but barely changed trend estimates (r = 0.97; median difference 0.4 percentage points per year). 24% of CUs moved to a different label, almost all to "No clear trend".
 - **The app's models are largely robust:** the random-slope models used in the app already gave intervals about as wide as the AR(1) models (median ratio of standard errors 0.99), and 86% of CUs kept the same label. Changed labels were spread evenly across model types (about 1 in 7), suggesting CUs near a category boundary.
 - **Caveat:** CUs with 1 or 2 streams (simple regression) could not be included. Their intervals are likely too narrow.
+
+## Multiple comparisons
+
+Each CU trend is a separate significance test, so with about 300 CUs, around 15 would be labelled Declining or Increasing at p < 0.05 by chance alone. The app adjusts the p-values with the Benjamini-Hochberg false discovery rate (5%) and uses the adjusted labels by default. In the current data this changes the counts from 86 to 73 Declining and from 36 to 28 Increasing. The adjustment doesn't fix the narrow intervals of CUs with 1 or 2 streams, so the adjusted counts are still likely to be on the generous side.
+
+The Methods tab also has a **funnel plot**: each CU's trend against its precision, with 95% and 99.8% limits around the overall trend. It shows that the most extreme trends come mostly from CUs with little data.
+
+## Sensitivity check: streams that stopped being surveyed
+
+Monitoring has declined, and if the streams that stopped being surveyed were the declining ones, the remaining streams would make CU trends look better than they are (loss to follow-up). `scripts/04_follow_up.R` compares streams with at least 5 years of estimates in 1995 to 2009 that have no estimates from 2015 onward (about a quarter of them) with those still surveyed, within the same CU. The dropped streams were smaller, but their early trends were not worse, so this bias is unlikely to be inflating recent CU trends. The results are shown on the Methods tab.
 
 ## Testing
 
@@ -72,11 +83,13 @@ bc-salmon-explorer/
 │   ├── 01_clean.R        # Builds data/salmon_app.rds from the raw CSV
 │   ├── 02_trends.R       # Fits CU trend models, builds data/cu_trends.rds
 │   ├── 03_ar1_sensitivity.R  # AR(1) sensitivity check (glmmTMB)
+│   ├── 04_follow_up.R    # Loss-to-follow-up check for streams no longer surveyed
 │   └── deploy.R          # Deploys the app to shinyapps.io
 ├── data/
 │   ├── salmon_app.rds    # Streams and annual estimates used by the app
 │   ├── cu_trends.rds     # Pre-computed CU trend estimates
-│   └── ar1_sensitivity.rds   # AR(1) sensitivity results
+│   ├── ar1_sensitivity.rds   # AR(1) sensitivity results
+│   └── follow_up.rds     # Loss-to-follow-up check results
 ├── data-raw/
 │   └── README.md         # How to download the raw data
 ├── tests/
@@ -89,7 +102,7 @@ bc-salmon-explorer/
 1. Clone this repository and open `bc-salmon-explorer.Rproj` in RStudio.
 2. Run `renv::restore()` to install the package versions used.
 3. Download the raw data into `data-raw/` (see [`data-raw/README.md`](data-raw/README.md)).
-4. Run `scripts/01_clean.R`, then `scripts/02_trends.R`, then (optionally) `scripts/03_ar1_sensitivity.R`.
+4. Run `scripts/01_clean.R`, then `scripts/02_trends.R`, then `scripts/04_follow_up.R`, and (optionally) `scripts/03_ar1_sensitivity.R`.
 5. Run the tests with `testthat::test_dir("tests/testthat")`.
 6. Open `app.R` and click **Run App**.
 
@@ -98,6 +111,7 @@ Built with R 4.6, shiny, bslib, leaflet, dplyr, ggplot2, plotly, lme4, glmmTMB, 
 ## Limitations
 
 - Trend labels describe change in survey estimates. They are **not biological status assessments**.
+- Trend labels are adjusted for multiple comparisons, but CUs with 1 or 2 streams probably still have intervals that are too narrow.
 - The app's models assume independent errors. The sensitivity check above found the mixed models largely robust to this, but intervals for CUs with 1 or 2 streams are likely too narrow.
 - Survey coverage varies over time, and monitoring effort has declined in recent decades.
 - Survey quality is unknown for most estimates, especially before 1995.

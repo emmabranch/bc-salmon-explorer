@@ -2,9 +2,15 @@
 # Content for the "Methods and data quality" tab.
 # Shiny loads this file automatically because it is in R/.
 
-methods_tab_ui <- function(n_streams, n_cus, n_obs, year_min, year_max, trend_settings) {
+methods_tab_ui <- function(n_streams, n_cus, n_obs, year_min, year_max, trend_settings,
+                           cu_trends, follow_up = NULL) {
 
   ts <- trend_settings
+  n_tested  <- nrow(cu_trends)
+  n_raw_dec <- sum(cu_trends$trend_class_raw == "Declining")
+  n_raw_inc <- sum(cu_trends$trend_class_raw == "Increasing")
+  n_adj_dec <- sum(cu_trends$trend_class == "Declining")
+  n_adj_inc <- sum(cu_trends$trend_class == "Increasing")
 
   bslib::layout_columns(
     col_widths = c(7, 5),
@@ -113,6 +119,52 @@ methods_tab_ui <- function(n_streams, n_cus, n_obs, year_min, year_max, trend_se
       ),
 
       bslib::accordion_panel(
+        "Multiple comparisons",
+        p(sprintf("Each of the %d CU trends is a separate significance test. At p < 0.05, about %d would be ",
+                  n_tested, round(0.05 * n_tested)),
+          "labelled Declining or Increasing by chance alone, even if no CU were changing."),
+        p("To allow for this, the p-values are adjusted with the Benjamini-Hochberg false discovery rate (5%). ",
+          sprintf("Before adjustment, %d CUs are labelled Declining and %d Increasing. After adjustment, %d are Declining and %d Increasing. ",
+                  n_raw_dec, n_raw_inc, n_adj_dec, n_adj_inc),
+          "The app uses the adjusted labels by default. The Trends tab has a toggle to show the unadjusted ones."),
+        p("The adjustment doesn't fix the narrow intervals of CUs with 1 or 2 streams (see the autocorrelation ",
+          "check below), so the adjusted counts are still likely to be on the generous side."),
+        p(strong("Funnel plot: "), "the chart on the right plots each CU's trend against its precision. ",
+          "The lines show the range expected by chance around the overall trend. CUs with little data sit to ",
+          "the left, where the funnel is wide, and that is where most of the extreme trends are. ",
+          "It follows the species and region filters.")
+      ),
+
+      if (!is.null(follow_up)) bslib::accordion_panel(
+        "Sensitivity check: streams that stopped being surveyed",
+        p("Monitoring has declined, so the streams still surveyed may not represent the ones that stopped. ",
+          "If streams were dropped because their salmon were declining, the streams that remain would make ",
+          "CU trends look better than they are. In epidemiology this is called loss to follow-up."),
+        p(sprintf("To check, streams with at least 5 years of estimates in %d to %d (%s streams) were split into ",
+                  follow_up$early_years[1], follow_up$early_years[2],
+                  format(follow_up$n_streams, big.mark = ",")),
+          sprintf("those with no estimates from %d onward (%s, or %d%%) and those still surveyed. ",
+                  follow_up$late_start, format(follow_up$n_dropped, big.mark = ","),
+                  round(100 * follow_up$n_dropped / follow_up$n_streams)),
+          "Each stream's early trend was compared with retained streams in the same CU."),
+        tags$ul(
+          tags$li(strong("Dropped streams were smaller: "),
+                  sprintf("about %d%% of the abundance of retained streams in the same CU (95%% CI %d%% to %d%%).",
+                          round(100 * follow_up$size_ratio[["estimate"]]),
+                          round(100 * follow_up$size_ratio[["low"]]),
+                          round(100 * follow_up$size_ratio[["high"]]))),
+          tags$li(strong("Their early trends were not worse: "),
+                  sprintf("on average %+.1f percentage points per year compared with retained streams (95%% CI %+.1f to %+.1f).",
+                          follow_up$trend_diff[["estimate"]], follow_up$trend_diff[["low"]],
+                          follow_up$trend_diff[["high"]]))
+        ),
+        p("So there is no sign that the dropped streams were the declining ones, and this source of bias is ",
+          "unlikely to be making recent CU trends look better than they are. Early trends are noisy, and streams ",
+          "may have been dropped for reasons that aren't in the data, such as cost or access. ",
+          "The code is in ", code("scripts/04_follow_up.R"), ".")
+      ),
+
+      bslib::accordion_panel(
         "Limitations",
         tags$ul(
           tags$li(strong("Not a status assessment. "), "A trend label describes the direction of change in survey ",
@@ -164,6 +216,7 @@ methods_tab_ui <- function(n_streams, n_cus, n_obs, year_min, year_max, trend_se
     bslib::card(
       bslib::card_header("Data coverage and quality"),
       p(em("These charts follow the species and region filters in the sidebar.")),
+      plotOutput("funnel_plot", height = 340),
       plotOutput("coverage_plot", height = 280),
       plotOutput("quality_plot", height = 280)
     )

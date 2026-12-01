@@ -29,6 +29,26 @@ trend_settings <- trend_file$settings
 if (!"low_data" %in% names(cu_trends)) {
   stop("data/cu_trends.rds is out of date: rerun scripts/02_trends.R")
 }
+# Multiple comparisons: with about 300 CUs tested at p < 0.05, around 15 would
+# be labelled Declining or Increasing by chance alone. Adjust the p-values with
+# the Benjamini-Hochberg false discovery rate (5%) and use the adjusted labels
+# by default. The unadjusted labels are kept for the toggle on the Trends tab.
+trend_levels_main <- c("Declining", "No clear trend", "Increasing")
+cu_trends <- cu_trends |>
+  mutate(
+    p_value         = 2 * pnorm(-abs(slope / se)),
+    p_adjusted      = p.adjust(p_value, method = "BH"),
+    trend_class_raw = factor(as.character(trend_class), levels = trend_levels_main),
+    trend_class     = factor(case_when(
+      p_adjusted < 0.05 & slope < 0 ~ "Declining",
+      p_adjusted < 0.05 & slope > 0 ~ "Increasing",
+      TRUE                          ~ "No clear trend"
+    ), levels = trend_levels_main)
+  )
+
+# Loss-to-follow-up check (scripts/04_follow_up.R), shown on the Methods tab
+follow_up <- if (file.exists("data/follow_up.rds")) readRDS("data/follow_up.rds") else NULL
+
 trend_label    <- paste0("CU trend (", trend_settings$trend_start, " to ",
                          trend_settings$trend_end, ")")
 
@@ -103,6 +123,10 @@ ui <- page_sidebar(
               leafletOutput("map", height = 600),
               textOutput("n_streams")),
     nav_panel("Trends",
+              radioButtons("label_type", "Trend labels",
+                           choices = c("Adjusted for multiple comparisons" = "adjusted",
+                                       "Unadjusted (p < 0.05)" = "raw"),
+                           inline = TRUE),
               uiOutput("trend_summary"),
               uiOutput("trend_plot_ui"),
               h5("CU trend estimates", class = "section-title"),
@@ -116,7 +140,9 @@ ui <- page_sidebar(
                 n_obs          = nrow(counts),
                 year_min       = year_min,
                 year_max       = year_max,
-                trend_settings = trend_settings
+                trend_settings = trend_settings,
+                cu_trends      = cu_trends,
+                follow_up      = follow_up
               ))
   )
 )
@@ -237,15 +263,24 @@ server <- function(input, output, session) {
 
   # ---- Trends ----
 
+  # CU trends with the labels chosen on the Trends tab
+  trends_now <- reactive({
+    if (identical(input$label_type, "raw")) {
+      mutate(cu_trends, trend_class = trend_class_raw)
+    } else {
+      cu_trends
+    }
+  })
+
   selected_trend <- reactive({
     req(input$cu != "")
-    filter(cu_trends, cuid == as.numeric(input$cu))
+    filter(trends_now(), cuid == as.numeric(input$cu))
   })
 
   # All CU trends matching the species and region filters (overview view)
   filtered_trends <- reactive({
     req(!is.null(input$region))
-    cu_trends |>
+    trends_now() |>
       filter(species %in% input$species,
              input$region == "" | region == input$region)
   })
@@ -257,6 +292,8 @@ server <- function(input, output, session) {
         sprintf("Average %% change per year in spawner abundance, %d to %d, for the %d CUs matching your filters. ",
                 trend_settings$trend_start, trend_settings$trend_end, n),
         em("Lines show 95% confidence intervals. Hollow points and dashed lines mark low-data trends. ",
+           if (!identical(input$label_type, "raw"))
+             "Labels are adjusted for multiple comparisons, so a CU whose interval only just excludes zero can be labelled No clear trend. ",
            "Choose a Conservation Unit in the sidebar to see its streams.")
       ))
     }
@@ -402,6 +439,7 @@ server <- function(input, output, session) {
         `% change per year` = sprintf("%+.1f", pct_change),
         `95% CI`            = sprintf("%+.1f to %+.1f", pct_low, pct_high),
         Trend               = as.character(trend_class),
+        `Adjusted p`        = ifelse(p_adjusted < 0.001, "<0.001", sprintf("%.3f", p_adjusted)),
         Streams             = n_streams,
         Years               = n_years,
         Reliability         = ifelse(low_data, "Low data", "")
@@ -420,6 +458,42 @@ server <- function(input, output, session) {
     counts |>
       filter(streamid %in% ids,
              between(year, input$years[1], input$years[2]))
+  })
+
+  # Funnel plot: each CU's trend against its precision. Control limits show the
+  # range expected by chance around the overall (precision-weighted) trend, so
+  # the most extreme trends from small, noisy CUs stand out as expected.
+  output$funnel_plot <- renderPlot({
+    d <- filtered_trends()
+    validate(need(nrow(d) > 2, "Not enough CU trends for these filters."))
+    w  <- 1 / d$se^2
+    mu <- sum(w * d$slope) / sum(w)
+    se_grid <- seq(min(d$se), max(d$se), length.out = 200)
+    limits <- tibble(
+      precision = 1 / se_grid,
+      mid     = 100 * (exp(mu) - 1),
+      low95   = 100 * (exp(mu - 1.96 * se_grid) - 1),
+      high95  = 100 * (exp(mu + 1.96 * se_grid) - 1),
+      low998  = 100 * (exp(mu - 3.09 * se_grid) - 1),
+      high998 = 100 * (exp(mu + 3.09 * se_grid) - 1)
+    )
+    ggplot(d, aes(1 / se, pct_change)) +
+      geom_line(data = limits, aes(precision, low998),  linetype = "dotted", colour = eb_col$muted) +
+      geom_line(data = limits, aes(precision, high998), linetype = "dotted", colour = eb_col$muted) +
+      geom_line(data = limits, aes(precision, low95),  linetype = "dashed", colour = eb_col$muted) +
+      geom_line(data = limits, aes(precision, high95), linetype = "dashed", colour = eb_col$muted) +
+      geom_hline(yintercept = limits$mid[1], colour = eb_col$muted) +
+      geom_point(aes(colour = trend_class), size = 1.8, alpha = 0.85) +
+      scale_colour_manual(values = c("Declining" = "#D93A16",
+                                     "No clear trend" = "#8C8373",
+                                     "Increasing" = "#2340FF"),
+                          name = NULL, drop = FALSE) +
+      coord_cartesian(ylim = c(-30, 30)) +
+      labs(title = "Funnel plot of CU trends",
+           subtitle = "Dashed: 95% limits. Dotted: 99.8% limits.",
+           x = "Precision (1 / standard error)", y = "% change per year") +
+      theme_eb(base_size = 13, bg = "white") +
+      theme(legend.position = "bottom")
   })
 
   output$coverage_plot <- renderPlot({

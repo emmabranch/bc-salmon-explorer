@@ -74,7 +74,7 @@ a:focus-visible, button:focus-visible, .btn:focus-visible { outline: 3px solid #
   position: relative;
   z-index: 20;
 }
-.bslib-page-sidebar > .app-title { padding: 0.7rem 1.25rem; }
+.bslib-page-sidebar > .app-title { padding: 0.5rem 1.25rem; min-height: 78px; } /* same height as the other sites' navbar */
 .app-title {
   display: flex;
   align-items: center;
@@ -85,7 +85,7 @@ a:focus-visible, button:focus-visible, .btn:focus-visible { outline: 3px solid #
   font-size: 1.3rem;
   letter-spacing: -0.02em;
 }
-.app-title .app-logo { height: 34px; width: auto; margin-right: 0.15rem; }
+.app-title .app-logo { height: 48px; width: auto; margin-right: 0.15rem; }
 .app-title .app-subtitle {
   font-family: 'Space Mono', monospace;
   font-weight: 700;
@@ -349,7 +349,8 @@ app_footer <- function() {
         a(href = "https://emmabranch.github.io/salish-sea-whales/", "Salish Sea whales"),
         a(href = "https://emmabranch.github.io/bike-recall-surveillance/", "Bike recall surveillance"),
         a(href = "https://emmabranch.github.io/gravel-geometry/", "Gravel geometry explorer"),
-        a(href = "https://emmabranch.github.io/scotland-seas-indicators/", "State of Scotland's Seas")
+        a(href = "https://emmabranch.github.io/scotland-seas-indicators/", "State of Scotland's Seas"),
+        a(href = "https://emmabranch.github.io/chronic-disease-sex-gaps/", "Tipping the Scales")
       ),
       shiny::div(
         class = "eb-footer-contact",
@@ -448,7 +449,7 @@ hero_banner <- function(streams, counts, cu_trends, trend_settings) {
         shiny::p(paste0(
           "Explore Pacific Salmon Foundation and DFO spawner survey data by species, region, ",
           "and Conservation Unit. Of the ", n_cus, " Conservation Units with an estimated trend, ",
-          n_declining, " show a statistically clear decline from ", window, "."
+          n_declining, " show a clear decline from ", window, " after allowing for multiple comparisons."
         )),
         shiny::actionLink("go_trends",  "Explore the trends", class = "btn btn-accent"),
         shiny::actionLink("go_methods", "How it was built",   class = "btn btn-ghost"),
@@ -471,7 +472,7 @@ hero_banner <- function(streams, counts, cu_trends, trend_settings) {
                  shiny::span(class = "lab", "streams with spawner estimates")),
       shiny::div(class = "stat-box",
                  shiny::span(class = "num", paste(n_declining, "of", n_cus)),
-                 shiny::span(class = "lab", paste("Conservation Units declining,", window))),
+                 shiny::span(class = "lab", paste("Conservation Units with a clear decline,", window))),
       shiny::div(class = "stat-box",
                  shiny::span(class = "num", format(latest$n_streams, big.mark = ",")),
                  shiny::span(class = "lab",
