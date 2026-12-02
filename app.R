@@ -477,20 +477,27 @@ server <- function(input, output, session) {
       low998  = 100 * (exp(mu - 3.09 * se_grid) - 1),
       high998 = 100 * (exp(mu + 3.09 * se_grid) - 1)
     )
+    # Salmon palette: the funnel is shaded in the app's pinks, with ink lines,
+    # and the points keep the trend colours used on the map and Trends tab
     ggplot(d, aes(1 / se, pct_change)) +
-      geom_line(data = limits, aes(precision, low998),  linetype = "dotted", colour = eb_col$muted) +
-      geom_line(data = limits, aes(precision, high998), linetype = "dotted", colour = eb_col$muted) +
-      geom_line(data = limits, aes(precision, low95),  linetype = "dashed", colour = eb_col$muted) +
-      geom_line(data = limits, aes(precision, high95), linetype = "dashed", colour = eb_col$muted) +
-      geom_hline(yintercept = limits$mid[1], colour = eb_col$muted) +
-      geom_point(aes(colour = trend_class), size = 1.8, alpha = 0.85) +
-      scale_colour_manual(values = c("Declining" = "#D93A16",
-                                     "No clear trend" = "#8C8373",
-                                     "Increasing" = "#2340FF"),
-                          name = NULL, drop = FALSE) +
+      geom_ribbon(data = limits, aes(x = precision, ymin = low998, ymax = high998),
+                  inherit.aes = FALSE, fill = "#FDD3DA") +
+      geom_ribbon(data = limits, aes(x = precision, ymin = low95, ymax = high95),
+                  inherit.aes = FALSE, fill = eb_accent(2)) +
+      geom_line(data = limits, aes(precision, low998),  linetype = "dotted", colour = eb_col$ink) +
+      geom_line(data = limits, aes(precision, high998), linetype = "dotted", colour = eb_col$ink) +
+      geom_line(data = limits, aes(precision, low95),  linetype = "dashed", colour = eb_col$ink) +
+      geom_line(data = limits, aes(precision, high95), linetype = "dashed", colour = eb_col$ink) +
+      geom_hline(yintercept = limits$mid[1], colour = eb_accent(1), linewidth = 1.1) +
+      geom_point(aes(fill = trend_class), shape = 21, colour = eb_col$ink,
+                 size = 2.2, stroke = 0.5) +
+      scale_fill_manual(values = c("Declining" = "#D93A16",
+                                   "No clear trend" = "#8C8373",
+                                   "Increasing" = "#2340FF"),
+                        name = NULL, drop = FALSE) +
       coord_cartesian(ylim = c(-30, 30)) +
       labs(title = "Funnel plot of CU trends",
-           subtitle = "Dashed: 95% limits. Dotted: 99.8% limits.",
+           subtitle = "Pink bands: 95% and 99.8% limits. Solid line: overall trend.",
            x = "Precision (1 / standard error)", y = "% change per year") +
       theme_eb(base_size = 13, bg = "white") +
       theme(legend.position = "bottom")
