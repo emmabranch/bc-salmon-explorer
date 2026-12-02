@@ -460,9 +460,9 @@ server <- function(input, output, session) {
              between(year, input$years[1], input$years[2]))
   })
 
-  # Funnel plot: each CU's trend against its precision. Control limits show the
-  # range expected by chance around the overall (precision-weighted) trend, so
-  # the most extreme trends from small, noisy CUs stand out as expected.
+  # Funnel plot: each CU's trend against its precision, with 95% and 99.8%
+  # control limits around the overall (precision-weighted) trend. Extreme trends
+  # from CUs with little data (low precision) are expected to sit at the wide end.
   output$funnel_plot <- renderPlot({
     d <- filtered_trends()
     validate(need(nrow(d) > 2, "Not enough CU trends for these filters."))

@@ -130,7 +130,8 @@ methods_tab_ui <- function(n_streams, n_cus, n_obs, year_min, year_max, trend_se
         p("The adjustment doesn't fix the narrow intervals of CUs with 1 or 2 streams (see the autocorrelation ",
           "check below), so the adjusted counts are still likely to be on the generous side."),
         p(strong("Funnel plot: "), "the chart on the right plots each CU's trend against its precision. ",
-          "The lines show the range expected by chance around the overall trend. CUs with little data sit to ",
+          "The lines are 95% and 99.8% control limits around the overall (precision-weighted) trend; a CU outside ",
+          "them differs significantly from the overall trend (p < 0.05 and p < 0.002). CUs with little data sit to ",
           "the left, where the funnel is wide, and that is where most of the extreme trends are. ",
           "It follows the species and region filters.")
       ),
