@@ -444,12 +444,13 @@ hero_banner <- function(streams, counts, cu_trends, trend_settings) {
       shiny::div(
         class = "hero-inner",
         shiny::span(class = "eyebrow", "Portfolio project · R · Shiny · leaflet"),
-        shiny::h1(paste(n_streams, "spawning streams."),
-                  shiny::span(class = "accent", "One map of how BC's salmon are doing.")),
+        shiny::h1("BC Salmon Explorer.",
+                  shiny::span(class = "accent", paste0("Spawner counts from ", n_streams,
+                                                       " streams, by species, region, and Conservation Unit."))),
         shiny::p(paste0(
           "Explore Pacific Salmon Foundation and DFO spawner survey data by species, region, ",
           "and Conservation Unit. Of the ", n_cus, " Conservation Units with an estimated trend, ",
-          n_declining, " show a clear decline from ", window, " after allowing for multiple comparisons."
+          n_declining, " show a statistically significant decline from ", window, ", after adjusting for multiple comparisons."
         )),
         shiny::actionLink("go_trends",  "Explore the trends", class = "btn btn-accent"),
         shiny::actionLink("go_methods", "How it was built",   class = "btn btn-ghost"),
@@ -472,7 +473,7 @@ hero_banner <- function(streams, counts, cu_trends, trend_settings) {
                  shiny::span(class = "lab", "streams with spawner estimates")),
       shiny::div(class = "stat-box",
                  shiny::span(class = "num", paste(n_declining, "of", n_cus)),
-                 shiny::span(class = "lab", paste("Conservation Units with a clear decline,", window))),
+                 shiny::span(class = "lab", paste("Conservation Units with a statistically significant decline,", window))),
       shiny::div(class = "stat-box",
                  shiny::span(class = "num", format(latest$n_streams, big.mark = ",")),
                  shiny::span(class = "lab",
