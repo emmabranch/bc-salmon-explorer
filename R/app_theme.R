@@ -350,7 +350,8 @@ app_footer <- function() {
         a(href = "https://emmabranch.github.io/bike-recall-surveillance/", "Bike recall surveillance"),
         a(href = "https://emmabranch.github.io/gravel-geometry/", "Gravel geometry explorer"),
         a(href = "https://emmabranch.github.io/scotland-seas-indicators/", "State of Scotland's Seas"),
-        a(href = "https://emmabranch.github.io/chronic-disease-sex-gaps/", "Tipping the Scales")
+        a(href = "https://emmabranch.github.io/chronic-disease-sex-gaps/", "Tipping the Scales"),
+        a(href = "https://emmabranch.github.io/bc-sasquatch/", "Where would Sasquatch live?")
       ),
       shiny::div(
         class = "eb-footer-contact",
