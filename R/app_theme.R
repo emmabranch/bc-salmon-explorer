@@ -339,19 +339,22 @@ app_footer <- function() {
       shiny::tags$nav(
         class = "eb-footer-projects", `aria-label` = "Portfolio projects",
         a(href = "https://emmabranch.github.io/redcap-starter-kit/", "REDCap starter kit"),
-        a(href = "https://emmabranch.github.io/bc-housing-indicators/", "BC housing indicators"),
+        a(href = "https://emmabranch.github.io/bc-housing-indicators/", "BC municipal housing indicators"),
         a(href = "https://emmabranch.github.io/bc-fish-stock-status/", "BC fish stock status"),
         a(href = "https://emmabranch.github.io/bc-lightstation-qc/", "BC lightstation sea temperatures"),
         a(href = "https://emmabranch.github.io/bc-wildfire-bigquery/", "BC wildfire history"),
         a(href = "https://emmabranch.github.io/vch-climate-equity-profile/", "VCH climate equity profile"),
         a(href = "https://emmabranch.shinyapps.io/bc-salmon-explorer", "BC Salmon Explorer"),
         a(href = "https://emmabranch.github.io/ontario-claims-caribou/", "Ontario mining claims and caribou"),
-        a(href = "https://emmabranch.github.io/salish-sea-whales/", "Salish Sea whales"),
+        a(href = "https://emmabranch.github.io/salish-sea-whales/", "Whales of the Salish Sea"),
         a(href = "https://emmabranch.github.io/bike-recall-surveillance/", "Bike recall surveillance"),
         a(href = "https://emmabranch.github.io/gravel-geometry/", "Gravel geometry explorer"),
         a(href = "https://emmabranch.github.io/scotland-seas-indicators/", "State of Scotland's Seas"),
         a(href = "https://emmabranch.github.io/chronic-disease-sex-gaps/", "Tipping the Scales"),
-        a(href = "https://emmabranch.github.io/bc-sasquatch/", "Where would Sasquatch live?")
+        a(href = "https://emmabranch.github.io/bc-sasquatch/", "Where would Sasquatch live?"),
+        a(href = "https://emmabranch.github.io/bc-bear-conflict/", "Bears, berries, and bins"),
+        a(href = "https://emmabranch.github.io/bc-cascadia-scenario/", "The Big One, Block by Block"),
+        a(href = "https://emmabranch.github.io/bc-white-christmas/", "Will it be a white Christmas?")
       ),
       shiny::div(
         class = "eb-footer-contact",
